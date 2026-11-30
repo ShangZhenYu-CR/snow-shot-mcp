@@ -8,6 +8,7 @@
 #include "widgets/tooltip.h"
 
 #include <QApplication>
+#include <QSettings>
 #include <QStyleFactory>
 #include <QStyleHints>
 
@@ -28,7 +29,7 @@ void configureViewerApplicationIdentity(QApplication& app) {
     QApplication::setOrganizationDomain(QStringLiteral("snow-shot.app"));
     QApplication::setApplicationName(QStringLiteral("snow_image_viewer"));
     QApplication::setApplicationDisplayName(QStringLiteral("Snow Image Viewer"));
-    QApplication::setApplicationVersion(QStringLiteral("0.1.0"));
+    QApplication::setApplicationVersion(QStringLiteral("0.1.1"));
 }
 
 void configureViewerApplicationAppearance(QApplication& app) {
@@ -38,10 +39,20 @@ void configureViewerApplicationAppearance(QApplication& app) {
 
     auto& themeManager = adqt::theme::ThemeManager::instance();
     themeManager.setPreset(initialThemeScheme(), adqt::theme::ThemeDensity::Comfortable);
+    applyViewerInterfaceFont(QSettings().value(QStringLiteral("Interface/FontFamily")).toString());
     themeManager.applyTo(app);
     installIconThemeResolver();
     adqt::widgets::AdTooltip::installApplicationTooltips();
     QApplication::setWindowIcon(adqt::icons::makeIcon(icons::app::ApplicationIcon()));
+}
+
+void applyViewerInterfaceFont(const QString& family) {
+    auto& themeManager = adqt::theme::ThemeManager::instance();
+    auto config = themeManager.config();
+    config.appFont = QFont();
+    if (!family.isEmpty())
+        config.appFont.setFamily(family);
+    themeManager.setConfig(config);
 }
 
 } // namespace snow::image_viewer

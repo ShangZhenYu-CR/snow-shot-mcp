@@ -1,5 +1,6 @@
 #include "ui/viewer_window.h"
 
+#include "app/application_setup.h"
 #include "core/image_raster_store.h"
 #include "platform/windows_background.h"
 #include "platform/windows_file_explorer.h"
@@ -33,9 +34,11 @@
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QFontDatabase>
 #include <QFutureWatcher>
 #include <QGuiApplication>
 #include <QHBoxLayout>
+#include <QInputDialog>
 #include <QJsonDocument>
 #include <QJsonArray>
 #include <QJsonObject>
@@ -816,6 +819,10 @@ void ViewerWindow::buildInterface() {
     toolbarLayout->addWidget(rotateRightButton_);
     toolbarLayout->addWidget(editButton_);
     toolbarLayout->addWidget(deleteButton_);
+    auto* fontButton = makeIconButton(tr("Interface font"), tr("Interface font"), bottomToolbar_);
+    fontButton->setIconRef(outlined::FontSize());
+    connect(fontButton, &AdButton::clicked, this, &ViewerWindow::chooseInterfaceFont);
+    toolbarLayout->addWidget(fontButton);
     toolbarLayout->addStretch(1);
     rootLayout->addWidget(bottomToolbar_);
 }
@@ -1085,6 +1092,24 @@ void ViewerWindow::connectSignals() {
             });
     connect(&adqt::theme::ThemeManager::instance(), &adqt::theme::ThemeManager::themeChanged, this,
             &ViewerWindow::refreshTheme);
+}
+
+void ViewerWindow::chooseInterfaceFont() {
+    const auto systemFont = tr("System font");
+    auto families = QFontDatabase::families();
+    families.prepend(systemFont);
+    QSettings settings;
+    const auto key = QStringLiteral("Interface/FontFamily");
+    const auto stored = settings.value(key).toString();
+    bool accepted = false;
+    const int current = std::max(0, static_cast<int>(families.indexOf(stored)));
+    const auto selection = QInputDialog::getItem(this, tr("Interface font"), tr("Font"),
+                                                 families, current, false, &accepted);
+    if (!accepted)
+        return;
+    const auto family = selection == systemFont ? QString() : selection;
+    settings.setValue(key, family);
+    applyViewerInterfaceFont(family);
 }
 
 void ViewerWindow::chooseImage() {

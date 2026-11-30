@@ -98,6 +98,7 @@ class ViewerWindow final : public QMainWindow {
     void startPendingFolderSequenceLoad();
     void prefetchCurrentNeighbors();
     void chooseImage();
+    void chooseInterfaceFont();
     void openPrevious();
     void openNext();
     void copyCurrentImage();
